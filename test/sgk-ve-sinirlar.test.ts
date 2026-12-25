@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hesapla, nettenBrute, primeEsasKazanc, yilParametreleri } from "../src/hesap.js";
+import { hesapla, kurusaYuvarla, nettenBrute, primeEsasKazanc, yilParametreleri } from "../src/hesap.js";
 import { YIL_2026 } from "../src/veri/2026.js";
 
 describe("social security floor and ceiling", () => {
@@ -74,5 +74,21 @@ describe("invalid input", () => {
   it("a zero or negative net is rejected", () => {
     expect(() => nettenBrute(0)).toThrow();
     expect(() => nettenBrute(-5)).toThrow();
+  });
+});
+
+describe("rounding to the kuruş", () => {
+  it("an exact half kuruş rounds up at salary-sized amounts", () => {
+    // 1% of 51,992.50 is exactly 519.925. As a binary float it sits just below.
+    expect(hesapla(51992.5).issizlikIsci).toBe(519.93);
+    expect(kurusaYuvarla(51992.5 * 0.01)).toBe(519.93);
+    expect(kurusaYuvarla(1.005)).toBe(1.01);
+  });
+
+  it("every whole and half lira gross matches the sum done in integers", () => {
+    for (let kurus = 3_303_000; kurus < 6_000_000; kurus += 50) {
+      const expected = Math.floor((kurus + 50) / 100) / 100;
+      expect(hesapla(kurus / 100).issizlikIsci).toBe(expected);
+    }
   });
 });
