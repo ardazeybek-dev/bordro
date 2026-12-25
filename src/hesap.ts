@@ -16,9 +16,14 @@ export const YILLAR: Record<number, YilParametreleri> = {
 /** The most recent year that has a parameter file. */
 export const VARSAYILAN_YIL = Math.max(...Object.keys(YILLAR).map(Number));
 
-/** Rounds an amount to the kuruş. Every payroll line is rounded to 2 decimals. */
+/**
+ * Rounds an amount to the kuruş. Every payroll line is rounded to 2 decimals.
+ *
+ * The product is cut to 15 significant digits first: 1% of 51,992.50 is stored
+ * as 519.92499999999995 and would otherwise lose the half kuruş.
+ */
 export function kurusaYuvarla(tutar: number): number {
-  return Math.round((tutar + Number.EPSILON) * 100) / 100;
+  return Math.round(Number((tutar * 100).toPrecision(15))) / 100;
 }
 
 export function yilParametreleri(yil: number = VARSAYILAN_YIL): YilParametreleri {
