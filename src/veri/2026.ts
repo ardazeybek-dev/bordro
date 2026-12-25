@@ -21,9 +21,12 @@ export const YIL_2026: YilParametreleri = {
   sgkIsciOrani: 0.14,
   issizlikIsciOrani: 0.01,
 
-  // Premiums paid by the employer (20.75% = 11% disability/old age/death + 7.5% health + 2.25% short-term)
-  sgkIsverenOrani: 0.2075,
-  sgkIsverenIndirimliOrani: 0.1575, // law 5510 art. 81-i: the 5-point discount
+  // Premiums paid by the employer (21.75% = 12% disability/old age/death + 7.5% health + 2.25% short-term).
+  // Law 7566 raised the first item from 11% to 12% on 1 January 2026.
+  sgkIsverenOrani: 0.2175,
+  // Law 5510 art. 81/1-i: 5 points off in manufacturing, 2 points off for other private employers
+  sgkIsverenIndirimliOrani: 0.1675,
+  sgkIsverenIkiPuanOrani: 0.1975,
   issizlikIsverenOrani: 0.02,
 
   // Stamp duty on wages: 0.759 per cent
@@ -39,6 +42,7 @@ export const YIL_2026: YilParametreleri = {
   ],
 
   kaynaklar: [
+    "SGK Genelgesi 2026/1 (işveren payı ve prim indirimi): https://www.alomaliye.com/2026/01/07/sgk-genelgesi-2026-1/",
     "Vergi Merkezi — 2026 Pratik Bilgiler: https://vergimerkezi.com.tr/2026-pratik-bilgiler-mali-rehber/",
     "Kolay İK — 2026 gelir vergisi dilimleri: https://kolayik.com/blog/2026-gelir-vergisi-dilimleri-guncel-tablo",
     "Kolay İK — 2026 bordro parametreleri: https://kolayik.com/blog/2026-bordro-parametreleri",

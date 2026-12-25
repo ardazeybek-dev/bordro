@@ -1,6 +1,6 @@
 {
   "name": "bordro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turkish payroll calculator — gross to net, net to gross, employer cost and 12-month cumulative income tax",
   "keywords": [
     "bordro",

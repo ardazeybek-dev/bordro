@@ -234,9 +234,16 @@ export function isvereneMaliyet(
   }
 
   const p = yilParametreleri(secenekler.yil);
-  const indirimUygulandi = secenekler.besPuanIndirimi ?? false;
+  const indirimPuani = secenekler.sgkIndirimi ?? (secenekler.besPuanIndirimi ? 5 : 0);
+  const isverenOrani = {
+    0: p.sgkIsverenOrani,
+    2: p.sgkIsverenIkiPuanOrani,
+    5: p.sgkIsverenIndirimliOrani,
+  }[indirimPuani];
+  if (isverenOrani === undefined) {
+    throw new Error("SGK indirimi 0, 2 ya da 5 puan olabilir.");
+  }
   const sgkMatrahi = kurusaYuvarla(primeEsasKazanc(brut, p));
-  const isverenOrani = indirimUygulandi ? p.sgkIsverenIndirimliOrani : p.sgkIsverenOrani;
 
   const sgkIsveren = kurusaYuvarla(sgkMatrahi * isverenOrani);
   const issizlikIsveren = kurusaYuvarla(sgkMatrahi * p.issizlikIsverenOrani);
@@ -247,6 +254,8 @@ export function isvereneMaliyet(
     sgkIsveren,
     issizlikIsveren,
     toplamMaliyet: kurusaYuvarla(brut + sgkIsveren + issizlikIsveren),
-    indirimUygulandi,
+    sgkIsverenOrani: isverenOrani,
+    indirimPuani,
+    indirimUygulandi: indirimPuani > 0,
   };
 }

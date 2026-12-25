@@ -128,6 +128,9 @@
 
   .anahtar { display: flex; align-items: center; gap: 10px; margin-top: 14px;
     font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+  .anahtar { flex-wrap: wrap; }
+  .anahtar select { font: inherit; color: var(--text-primary); background: transparent; padding: 8px 10px; border: 1px solid var(--muted); border-radius: 8px; max-width: 100%; }
+  .anahtar option { color: #111; background: #fff; }
   .anahtar input { width: 18px; height: 18px; accent-color: var(--series-1); cursor: pointer; }
 
   .kahraman { display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: flex-end; }
@@ -253,8 +256,12 @@
     </div>
   </div>
   <label class="anahtar gizli" id="indirim-sarma">
-    <input type="checkbox" id="indirim" />
-    5 puanlık SGK indirimi uygula <span style="color: var(--muted)">(teşvikten yararlanan işverenler)</span>
+    SGK prim indirimi
+    <select id="indirim">
+      <option value="0">Yok</option>
+      <option value="2">2 puan, imalat dışı özel sektör</option>
+      <option value="5">5 puan, imalat</option>
+    </select>
   </label>
   <div id="girdi-hata" class="uyari gizli" style="margin-top: 14px;">
     <span class="simge">⚠️</span><p id="girdi-hata-metin"></p>
@@ -397,7 +404,7 @@ const $ = (id) => document.getElementById(id);
 const P = yilParametreleri(VARSAYILAN_YIL);
 
 /* ---------- durum ---------- */
-const durum = { tutar: 75000, netMi: false, indirim: false, sekme: "calisan" };
+const durum = { tutar: 75000, netMi: false, indirim: 0, sekme: "calisan" };
 
 /* ---------- tema ---------- */
 $("tema").addEventListener("click", () => {
@@ -438,7 +445,7 @@ function turSec(netMi) {
   $("tur-net").setAttribute("aria-pressed", String(netMi));
   ciz();
 }
-$("indirim").addEventListener("change", (e) => { durum.indirim = e.target.checked; ciz(); });
+$("indirim").addEventListener("change", (e) => { durum.indirim = Number(e.target.value); ciz(); });
 
 function hataGoster(metin) { $("girdi-hata-metin").textContent = metin; $("girdi-hata").classList.remove("gizli"); }
 function hataGizle() { $("girdi-hata").classList.add("gizli"); }
@@ -640,16 +647,15 @@ function ipucuBagla(sonuc, x, y) {
 
 /* ---------- işveren ---------- */
 function isvereniCiz(sonuc, brut) {
-  const m = isvereneMaliyet(brut, { besPuanIndirimi: durum.indirim });
+  const m = isvereneMaliyet(brut, { sgkIndirimi: durum.indirim });
   const ocak = sonuc.aylar[0];
-  const oran = durum.indirim ? P.sgkIsverenIndirimliOrani : P.sgkIsverenOrani;
 
   $("i-maliyet").textContent = tlSimgeli(m.toplamMaliyet);
   $("i-maliyet-alt").textContent = `Brüt ${tlSimgeli(brut)} + işveren primleri`;
   $("i-yillik").textContent = tlSimgeli(m.toplamMaliyet * 12);
   $("i-brut").textContent = tlSimgeli(brut);
   $("i-sgk").textContent = tlSimgeli(m.sgkIsveren);
-  $("i-sgk-oran").textContent = yuzde(oran) + (durum.indirim ? " · 5 puan indirimli" : "");
+  $("i-sgk-oran").textContent = yuzde(m.sgkIsverenOrani) + (m.indirimUygulandi ? ` · ${m.indirimPuani} puan indirimli` : "");
   $("i-issizlik").textContent = tlSimgeli(m.issizlikIsveren);
   $("i-net").textContent = tlSimgeli(ocak.net);
 

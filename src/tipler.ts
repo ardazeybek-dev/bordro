@@ -21,8 +21,10 @@ export interface YilParametreleri {
   issizlikIsciOrani: number;
   /** Employer share of the social security premium (without the incentive). */
   sgkIsverenOrani: number;
-  /** Employer social security rate when the 5-point discount applies. */
+  /** Employer social security rate with the 5-point discount (manufacturing). */
   sgkIsverenIndirimliOrani: number;
+  /** Employer social security rate with the 2-point discount (other private employers). */
+  sgkIsverenIkiPuanOrani: number;
   /** Employer share of the unemployment insurance premium. */
   issizlikIsverenOrani: number;
   /** Stamp duty rate on wages (0.759 per cent = 0.00759). */
@@ -73,7 +75,11 @@ export interface IsverenMaliyeti {
   issizlikIsveren: number;
   /** Gross plus the employer premiums. */
   toplamMaliyet: number;
-  /** Was the 5-point discount applied? */
+  /** Employer social security rate that was applied. */
+  sgkIsverenOrani: number;
+  /** Discount points that were applied: 0, 2 or 5. */
+  indirimPuani: 0 | 2 | 5;
+  /** Was a discount applied? */
   indirimUygulandi: boolean;
 }
 
@@ -107,6 +113,11 @@ export interface HesapSecenekleri {
    * It has applied to every wage earner since 2022; defaults to `true`.
    */
   asgariUcretIstisnasi?: boolean;
-  /** Apply the 5-point discount to the employer social security share? Defaults to `false`. */
+  /**
+   * Discount on the employer social security share: 5 points in manufacturing,
+   * 2 points for other private employers. Defaults to 0, no discount.
+   */
+  sgkIndirimi?: 0 | 2 | 5;
+  /** The same as `sgkIndirimi: 5`. */
   besPuanIndirimi?: boolean;
 }

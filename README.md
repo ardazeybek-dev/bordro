@@ -69,8 +69,9 @@ year.netDegisimi;                // -6246.23   — December net minus January ne
 nettenBrute(50000);              // 63697.48
 
 // Employer cost
-isvereneMaliyet(75000).toplamMaliyet;                            // 92062.50
-isvereneMaliyet(75000, { besPuanIndirimi: true }).toplamMaliyet; // 88312.50
+isvereneMaliyet(75000).toplamMaliyet;                            // 92812.50
+isvereneMaliyet(75000, { sgkIndirimi: 2 }).toplamMaliyet;         // 91312.50
+isvereneMaliyet(75000, { sgkIndirimi: 5 }).toplamMaliyet;         // 89062.50
 ```
 
 ### Command line
@@ -113,8 +114,9 @@ bordro 75000 --isveren
 | `isvereneMaliyet(gross, options?)` | Employer contributions and total cost |
 | `yilParametreleri(year?)` | Statutory parameters for that year |
 
-**Options:** `{ yil, asgariUcretIstisnasi, besPuanIndirimi }` — year, minimum-wage tax
-exemption (on by default), and the 5-point employer contribution discount (off by default).
+**Options:** `{ yil, asgariUcretIstisnasi, sgkIndirimi }` — year, minimum-wage tax exemption (on by
+default), and the employer contribution discount in points: `0` (default), `2` or `5`.
+`besPuanIndirimi: true` still works and means `sgkIndirimi: 5`.
 
 TypeScript definitions are included and there are no runtime dependencies.
 
@@ -126,7 +128,7 @@ TypeScript definitions are included and there are no runtime dependencies.
 | Net minimum wage | 28,075.50 TRY |
 | Social security, employee share | 14% |
 | Unemployment insurance, employee share | 1% |
-| Social security, employer share | 20.75% *(with 5-point discount: 15.75%)* |
+| Social security, employer share | 21.75% *(manufacturing, 5-point discount: 16.75% · other private employers, 2-point discount: 19.75%)* |
 | Unemployment insurance, employer share | 2% |
 | Social security ceiling | 297,270.00 TRY |
 | Stamp tax | 0.759% |
@@ -139,14 +141,15 @@ year means copying that file and registering it in the `YILLAR` map.
 
 The biggest risk in a payroll calculator is producing a wrong number silently. To guard
 against that, **the tests are pinned to officially published figures**: if the net minimum
-wage does not come out to exactly `28,075.50 TRY`, CI fails. Any mistyped parameter is
+wage does not come out to exactly `28,075.50 TRY`, or the employer cost of a minimum wage earner to
+exactly `40,874.63 TRY`, CI fails. Any mistyped parameter is
 caught there.
 
 ```bash
 npm run verify    # type-check + tests
 ```
 
-There are currently 40 tests covering bracket transitions, social security floor and
+There are currently 44 tests covering bracket transitions, social security floor and
 ceiling, net-to-gross round-tripping, exemption logic and invalid input.
 
 ### A subtle detail
@@ -165,6 +168,7 @@ and the minimum living allowance (abolished in 2022).
 
 ## Sources
 
+- [SGK circular 2026/1 — employer share and premium discounts](https://www.alomaliye.com/2026/01/07/sgk-genelgesi-2026-1/)
 - [Vergi Merkezi — 2026 quick reference](https://vergimerkezi.com.tr/2026-pratik-bilgiler-mali-rehber/)
 - [Kolay İK — 2026 income tax brackets](https://kolayik.com/blog/2026-gelir-vergisi-dilimleri-guncel-tablo)
 - [Kolay İK — 2026 payroll parameters](https://kolayik.com/blog/2026-bordro-parametreleri)

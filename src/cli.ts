@@ -29,14 +29,14 @@ ${kalin("SEÇENEKLER")}
   --isveren          İşveren maliyeti dökümünü gösterir
   --ay <1-12>        Tek bir ayı hesaplar (varsayılan: 12 aylık tablo)
   --yil <yıl>        Hesaplanacak yıl (varsayılan: ${VARSAYILAN_YIL})
-  --indirim          SGK işveren payına 5 puanlık indirim uygular
+  --indirim [2|5]    SGK işveren payındaki indirim: imalatta 5 puan (varsayılan), diğerlerinde 2
   --istisnasiz       Asgari ücret vergi istisnasını uygulamaz
   --json             Sonucu JSON olarak yazdırır
   -y, --yardim       Bu yardımı gösterir
 
 ${kalin("ÖRNEKLER")}
   bordro 75000
-  bordro 75000 --isveren --indirim
+  bordro 75000 --isveren --indirim 2
   bordro --net 50000
   bordro 120000 --ay 7 --json
 `;
@@ -75,7 +75,8 @@ function argumanlariCozumle(argv: string[]): Argumanlar {
         sonuc.secenekler.yil = Number(argv[++i]);
         break;
       case "--indirim":
-        sonuc.secenekler.besPuanIndirimi = true;
+        sonuc.secenekler.sgkIndirimi = argv[i + 1] === "2" ? 2 : 5;
+        if (argv[i + 1] === "2" || argv[i + 1] === "5") i++;
         break;
       case "--istisnasiz":
         sonuc.secenekler.asgariUcretIstisnasi = false;
@@ -150,7 +151,6 @@ function isverenTablosu(brut: number, secenekler: HesapSecenekleri): string {
   const m = isvereneMaliyet(brut, secenekler);
   const calisan = yillikHesapla(brut, secenekler).aylar[0]!;
   const p = yilParametreleri(secenekler.yil);
-  const oran = m.indirimUygulandi ? p.sgkIsverenIndirimliOrani : p.sgkIsverenOrani;
 
   const satir = (etiket: string, tutar: number, not = "") =>
     `  ${etiket.padEnd(30)}${sag(tl(tutar), 16)}${not ? `  ${soluk(not)}` : ""}`;
@@ -160,7 +160,7 @@ function isverenTablosu(brut: number, secenekler: HesapSecenekleri): string {
     `  ${kalin(`Brüt ${tlSimgeli(brut)}`)}  ${soluk(`· ${p.yil} · işverene maliyet`)}`,
     "",
     satir("Brüt maaş", m.brut),
-    satir("SGK işveren payı", m.sgkIsveren, yuzde(oran) + (m.indirimUygulandi ? " (5 puan indirimli)" : "")),
+    satir("SGK işveren payı", m.sgkIsveren, yuzde(m.sgkIsverenOrani) + (m.indirimUygulandi ? ` (${m.indirimPuani} puan indirimli)` : "")),
     satir("İşsizlik işveren payı", m.issizlikIsveren, yuzde(p.issizlikIsverenOrani)),
     soluk(`  ${"─".repeat(48)}`),
     `  ${kalin("AYLIK TOPLAM MALİYET".padEnd(30))}${kalin(sag(tl(m.toplamMaliyet), 16))}`,

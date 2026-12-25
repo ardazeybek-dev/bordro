@@ -5,9 +5,9 @@ import { YIL_2026 } from "../src/veri/2026.js";
 describe("employer cost", () => {
   it("cost = gross + employer social security + employer unemployment", () => {
     const m = isvereneMaliyet(75_000);
-    expect(m.sgkIsveren).toBeCloseTo(75_000 * 0.2075, 2);
+    expect(m.sgkIsveren).toBeCloseTo(75_000 * 0.2175, 2);
     expect(m.issizlikIsveren).toBeCloseTo(75_000 * 0.02, 2);
-    expect(m.toplamMaliyet).toBeCloseTo(75_000 * 1.2275, 2);
+    expect(m.toplamMaliyet).toBeCloseTo(75_000 * 1.2375, 2);
   });
 
   it("the 5-point discount lowers the cost", () => {
@@ -18,9 +18,32 @@ describe("employer cost", () => {
     expect(indirimli.indirimUygulandi).toBe(true);
   });
 
+  it("outside manufacturing the discount is 2 points", () => {
+    const m = isvereneMaliyet(75_000, { sgkIndirimi: 2 });
+    expect(m.sgkIsveren).toBeCloseTo(75_000 * 0.1975, 2);
+    expect(m).toMatchObject({ indirimPuani: 2, indirimUygulandi: true, sgkIsverenOrani: 0.1975 });
+  });
+
+  it("the old option means 5 points, and no option means no discount", () => {
+    expect(isvereneMaliyet(75_000, { besPuanIndirimi: true })).toEqual(isvereneMaliyet(75_000, { sgkIndirimi: 5 }));
+    expect(isvereneMaliyet(75_000)).toMatchObject({ indirimPuani: 0, indirimUygulandi: false });
+  });
+
+  it("other discounts are rejected instead of ignored", () => {
+    // @ts-expect-error 4 points ended in 2025
+    expect(() => isvereneMaliyet(75_000, { sgkIndirimi: 4 })).toThrow();
+  });
+
+  it("the discounts are 2 and 5 points off the full rate", () => {
+    expect(YIL_2026.sgkIsverenOrani - YIL_2026.sgkIsverenIkiPuanOrani).toBeCloseTo(0.02, 10);
+    expect(YIL_2026.sgkIsverenOrani - YIL_2026.sgkIsverenIndirimliOrani).toBeCloseTo(0.05, 10);
+  });
+
   it("employer cost of a minimum wage earner", () => {
     const m = isvereneMaliyet(YIL_2026.asgariUcretBrut);
-    expect(m.toplamMaliyet).toBeCloseTo(33_030 * 1.2275, 2);
+    // Published for 2026: 7,184.03 social security + 660.60 unemployment on top of the gross
+    expect(m.sgkIsveren).toBe(7_184.03);
+    expect(m.toplamMaliyet).toBe(40_874.63);
   });
 
   it("above the social security ceiling the employer premium is fixed too", () => {
