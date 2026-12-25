@@ -2,6 +2,7 @@
 import { AY_ADLARI, sayiyaCevir, tl, tlSimgeli, yuzde } from "./bicim.js";
 import {
   VARSAYILAN_YIL,
+  hesapla,
   isvereneMaliyet,
   nettenBrute,
   yilParametreleri,
@@ -31,7 +32,7 @@ ${kalin("SEÇENEKLER")}
   --yil <yıl>        Hesaplanacak yıl (varsayılan: ${VARSAYILAN_YIL})
   --indirim [2|5]    SGK işveren payındaki indirim: imalatta 5 puan (varsayılan), diğerlerinde 2
   --istisnasiz       Asgari ücret vergi istisnasını uygulamaz
-  --json             Sonucu JSON olarak yazdırır
+  --json             Sonucu JSON olarak yazdırır (--ay ile yalnız o ay)
   -y, --yardim       Bu yardımı gösterir
 
 ${kalin("ÖRNEKLER")}
@@ -48,6 +49,11 @@ interface Argumanlar {
   ay?: number;
   jsonMu: boolean;
   secenekler: HesapSecenekleri;
+}
+
+/** Digits only: `Number("")` would be 0 and `Number("7.5")` would pass as a month. */
+function tamSayi(metin = ""): number {
+  return /^\d+$/.test(metin) ? Number(metin) : NaN;
 }
 
 function argumanlariCozumle(argv: string[]): Argumanlar {
@@ -69,14 +75,24 @@ function argumanlariCozumle(argv: string[]): Argumanlar {
         sonuc.isverenMi = true;
         break;
       case "--ay":
-        sonuc.ay = Number(argv[++i]);
+        sonuc.ay = tamSayi(argv[++i]);
+        if (!(sonuc.ay >= 1 && sonuc.ay <= 12)) {
+          throw new Error("--ay için 1 ile 12 arasında bir sayı yaz. Örnek: --ay 7");
+        }
         break;
       case "--yil":
-        sonuc.secenekler.yil = Number(argv[++i]);
+        sonuc.secenekler.yil = tamSayi(argv[++i]);
+        if (Number.isNaN(sonuc.secenekler.yil)) {
+          throw new Error(`--yil için bir yıl yaz. Örnek: --yil ${VARSAYILAN_YIL}`);
+        }
         break;
       case "--indirim":
         sonuc.secenekler.sgkIndirimi = argv[i + 1] === "2" ? 2 : 5;
         if (argv[i + 1] === "2" || argv[i + 1] === "5") i++;
+        // Any other single digit is a mistyped discount, not a salary of a few lira.
+        else if (/^\d$/.test(argv[i + 1] ?? "")) {
+          throw new Error("--indirim 2 ya da 5 olabilir.");
+        }
         break;
       case "--istisnasiz":
         sonuc.secenekler.asgariUcretIstisnasi = false;
@@ -190,7 +206,9 @@ function calistir(argv: string[]): number {
   if (a.jsonMu) {
     const veri = a.isverenMi
       ? isvereneMaliyet(brut, a.secenekler)
-      : yillikHesapla(brut, a.secenekler);
+      : a.ay
+        ? hesapla(brut, a.ay, a.secenekler)
+        : yillikHesapla(brut, a.secenekler);
     console.log(JSON.stringify(veri, null, 2));
     return 0;
   }
